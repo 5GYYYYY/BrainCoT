@@ -17,6 +17,7 @@ checkpoints/
 outputs/
 logs/
 wandb/
+tokenizer/
 *.ckpt
 *.pt
 *.pth

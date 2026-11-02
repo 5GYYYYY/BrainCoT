@@ -3,11 +3,11 @@
 <p align="center">
   <a href="https://github.com/5GYYYYY/BrainCoT/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/NeurIPS%202026-Poster-blue.svg" alt="NeurIPS 2026 Poster">
-  <img src="https://img.shields.io/badge/Code-Coming%20Soon-orange.svg" alt="Code coming soon">
+  <img src="https://img.shields.io/badge/Core%20Code-Available-brightgreen.svg" alt="Core code available">
 </p>
 
 > [!IMPORTANT]
-> 🎉 **Accepted at NeurIPS 2026 as a Poster.** The research code, pretrained checkpoints, data-processing scripts, and reproduction instructions are currently being organized and will be released soon. Please star or watch this repository for updates.
+> 🎉 **Accepted at NeurIPS 2026 as a Poster.** This initial release provides the core BrainCoT model architecture and a synthetic pretraining demo, covering the principal method components described in the paper. Pretrained checkpoints, dataset preparation code, and complete reproduction pipelines are being organized and will be released in subsequent updates.
 
 ## Overview
 
@@ -40,6 +40,56 @@ BrainCoT follows a three-part pipeline:
 3. **Stage II: Neurometric-Anchored Reasoning**  
    Offline neurometric evidence is used to construct verifiable reasoning trajectories. Decision-consistent rationale training teaches the model to generate evidence-grounded reasoning before producing its answer. At inference time, the model generates both the reasoning trajectory and answer directly from the signal and instruction; no externally computed neurometric features are required.
 
+## Repository Contents
+
+```text
+.
+├── BrainCoT.py          # Core model, signal tokenizer, Transformer, and MoE backbone
+├── pretrain_demo.py     # Minimal synthetic pretraining example
+├── requirements.txt     # Dependencies for the current core-code release
+└── figures/
+    └── braincot_overview.png
+```
+
+The current code exposes the main architectural ideas of BrainCoT: signal patch tokenization, non-causal channel attention, joint signal-language modeling, dense and mixture-of-experts Transformer layers, and the tied language-model head. The synthetic demo illustrates the model API and training objective; it is not a reproduction of the full multi-dataset training pipeline.
+
+## Installation
+
+BrainCoT requires Python 3.9 or later. Install a PyTorch build compatible with your system and then install the remaining dependencies:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Quick Start
+
+Run the compact synthetic pretraining example with:
+
+```bash
+python pretrain_demo.py \
+  --device cuda \
+  --steps 20 \
+  --batch_size 4 \
+  --output_dir checkpoints
+```
+
+If CUDA is unavailable, the demo automatically falls back to CPU. It saves the resulting state dictionary to `checkpoints/braincot_demo_last.pt`.
+
+## Tokenizer
+
+The full BrainCoT training and inference pipelines use the publicly available [Qwen3-0.6B tokenizer](https://huggingface.co/Qwen/Qwen3-0.6B), with a vocabulary size of 151,936. Transformers downloads and caches it automatically:
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
+```
+
+No tokenizer files are stored in this repository. For offline use, download the tokenizer separately and pass its local path to `AutoTokenizer.from_pretrained` when the full data pipeline is released. Use of the tokenizer remains subject to the license and terms of its upstream Qwen release.
+
 ## Main Results
 
 BrainCoT is evaluated in a zero-shot setting on 12 downstream EEG/iEEG datasets. No target-dataset samples are used for adaptation.
@@ -50,18 +100,23 @@ BrainCoT is evaluated in a zero-shot setting on 12 downstream EEG/iEEG datasets.
 
 Compared with the strongest baseline using 1% labeled downstream data for linear probing, BrainCoT improves average ACC by **3.85 percentage points** and average AUC by **5.97 percentage points**.
 
-## Planned Release
+## Release Status
 
-The public release is expected to include:
+Available now:
 
-- model architecture and configuration files;
+- core BrainCoT architecture and configuration;
+- signal tokenizer, channel attention, Transformer, and MoE implementation;
+- minimal synthetic pretraining example.
+
+Planned for subsequent releases:
+
 - Stage I and Stage II training pipelines;
 - dataset preprocessing and instruction-construction scripts;
 - zero-shot, linear-probing, and fine-tuning evaluation code;
 - pretrained checkpoints and example inference scripts;
 - environment setup and reproduction documentation.
 
-The repository currently serves as the official project page while these materials are being cleaned, documented, and verified.
+The original datasets are governed by their respective providers and licenses. We will provide dataset access references, expected directory layouts, and preprocessing instructions rather than redistributing restricted data.
 
 ## Citation
 
@@ -71,7 +126,7 @@ BrainCoT has been accepted as a Poster at NeurIPS 2026. The complete author list
 @misc{braincot2026,
   title  = {BrainCoT: A Multi-Task Zero-Shot Brain Signal Foundation Model with Neurometric-Anchored Chain-of-Thought Reasoning},
   year   = {2026},
-  note   = {Accepted as a Poster at NeurIPS 2026. Code forthcoming},
+  note   = {Accepted as a Poster at NeurIPS 2026. Core model code available; checkpoints forthcoming},
   url    = {https://github.com/5GYYYYY/BrainCoT}
 }
 ```
