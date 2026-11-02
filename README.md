@@ -7,7 +7,7 @@
 </p>
 
 > [!IMPORTANT]
-> 🎉 **Accepted at NeurIPS 2026 as a Poster.** This initial release provides the core BrainCoT model architecture and a synthetic pretraining demo, covering the principal method components described in the paper. Pretrained checkpoints, dataset preparation code, and complete reproduction pipelines are being organized and will be released in subsequent updates.
+> 🎉 **Accepted at NeurIPS 2026 as a Poster.** This initial release provides the core BrainCoT model architecture and a pretraining demo, covering the principal method components described in the paper. Pretrained checkpoints, dataset code, and complete reproduction pipelines will be released in subsequent updates.
 
 ## Overview
 
