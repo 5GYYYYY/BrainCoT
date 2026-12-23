@@ -90,6 +90,41 @@ tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B")
 
 No tokenizer files are stored in this repository. For offline use, download the tokenizer separately and pass its local path to `AutoTokenizer.from_pretrained` when the full data pipeline is released. Use of the tokenizer remains subject to the license and terms of its upstream Qwen release.
 
+## Pretraining
+
+Please follow the preprocessing procedures described in the paper to prepare the EEG and iEEG datasets. Each dataset should be organized according to the unified interface defined in `dataset.py`.
+
+### Stage I: Signal-Language Alignment
+
+```bash
+python pretrain.py \
+    --data data/SHHS data/TUAB data/HMC \
+    --tokenizer ./tokenizer \
+    --batch-size 128 \
+    --epochs 1 \
+    --lr 2e-4 \
+    --device cuda \
+    --output stage1.pt
+```
+
+### Stage II: Neurometric-Anchored Reasoning
+
+Initialize the model with the Stage I checkpoint and perform reasoning-based pretraining.
+
+```bash
+python pretrain.py \
+    --data data/SHHS data/TUAB data/HMC \
+    --tokenizer ./tokenizer \
+    --stage1-weights stage1.pt \
+    --batch-size 128 \
+    --epochs 1 \
+    --lr 2e-5 \
+    --device cuda \
+    --output stage2.pt
+```
+
+Replace the example dataset paths with your own preprocessed datasets and adjust the batch size according to available GPU memory.
+
 ## Main Results
 
 BrainCoT is evaluated in a zero-shot setting on 12 downstream EEG/iEEG datasets. No target-dataset samples are used for adaptation.
@@ -106,11 +141,11 @@ Available now:
 
 - core BrainCoT architecture and configuration;
 - signal tokenizer, channel attention, Transformer, and MoE implementation;
+- Stage I and Stage II training pipelines;
 - minimal synthetic pretraining example.
 
 Planned for subsequent releases:
 
-- Stage I and Stage II training pipelines;
 - dataset preprocessing and instruction-construction scripts;
 - zero-shot, linear-probing, and fine-tuning evaluation code;
 - pretrained checkpoints and example inference scripts;
